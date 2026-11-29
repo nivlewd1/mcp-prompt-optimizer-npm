@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.12] - 2026-11-29
+
+### Security
+- Raise `@modelcontextprotocol/sdk` from `^1.15.1` to `^1.32.2`. The old range covered SDK versions with high-severity advisories (GHSA-345p-7cg4-v4c7, GHSA-w48q-cv73-mx4w, GHSA-8r9q-7v3j-jr4g, GHSA-6qxp-vccf-f47h, GHSA-46jr-4wx8-v453). Fresh installs already resolved to a patched version, but directory security scanners read the declared floor and flagged the package. `npm audit --omit=dev` now reports 0 vulnerabilities.
+
+### Changed
+- `engines.node` is now `>=18.0.0`. The SDK has required Node 18 since 1.18.x, so the old `>=16.0.0` was inaccurate.
+
 ## [3.8.11] - 2026-11-07
 
 ### Added
