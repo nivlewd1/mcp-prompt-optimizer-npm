@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://promptoptimizer.xyz",
-  "version": "3.8.11",
+  "version": "3.8.12",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "mcp-prompt-optimizer",
-      "version": "3.8.11",
+      "version": "3.8.12",
       "transport": {
         "type": "stdio"
       },
