@@ -18,6 +18,7 @@ const os = require('os');
 const path = require('path');
 const CloudApiKeyManager = require('./lib/api-key-manager');
 const { formatQuickEvaluation } = require('./lib/format-evaluation');
+const { formatClarification, buildQuickEvaluateBody } = require('./lib/ask-and-assert');
 const { resolveOutputDir } = require('./lib/output-path');
 const { withAnnotations } = require('./lib/tool-annotations');
 const packageJson = require('./package.json');
@@ -224,6 +225,11 @@ class MCPPromptOptimizer {
                 type: "string",
                 enum: ["direct", "hybrid", "multi_agent"],
                 description: "Execution style, independent of the tier the prompt would normally route to: 'direct' is single-pass, 'hybrid' adds rules+LLM verification, 'multi_agent' forces plan-and-execute with sub-agents regardless of the prompt's complexity. 'multi_agent' is downgraded to 'direct' on tiers without repair access — the response echoes back whichever one actually ran, so you can detect a downgrade."
+              },
+              skip_questions: {
+                type: "boolean",
+                description: "By default, a prompt too vague to rewrite well comes back with up to 3 questions for the user instead of a rewrite (free, nothing charged). Ask the user, fill the answers into the returned template, and call again with skip_questions: true. Set true in scripts and pipelines with no user to ask.",
+                default: false
               }
             },
             required: ["prompt"]
@@ -616,10 +622,28 @@ class MCPPromptOptimizer {
           inputSchema: {
             type: "object",
             properties: {
-              prompt: { type: "string", description: "The optimized prompt to evaluate" },
-              original_prompt: { type: "string", description: "The original prompt for comparison scoring" }
+              prompt: { type: "string", description: "The prompt text to grade (assertions check this text itself, not a model's reply to it)" },
+              original_prompt: { type: "string", description: "The original prompt. With no assertions, the default check asks whether prompt improves on it." },
+              assertions: {
+                type: "array",
+                maxItems: 25,
+                description: "Checks to run. Deterministic (free): equals, contains, not-contains, regex, is-json, length-min, length-max, constraint-preservation. LLM-graded: llm-rubric, factuality. Example: [{type:'contains',value:'JSON'},{type:'llm-rubric',value:'Names the audience and output format'}]",
+                items: {
+                  type: "object",
+                  properties: {
+                    type: { type: "string", enum: ["equals", "contains", "not-contains", "regex", "is-json", "length-min", "length-max", "latency", "constraint-preservation", "llm-rubric", "factuality"] },
+                    value: { type: "string", description: "Text, pattern, length or rubric, depending on type" },
+                    threshold: { type: "number", description: "Optional per-assertion pass score (0-1)" },
+                    weight: { type: "number", description: "Relative weight (default 1)" }
+                  },
+                  required: ["type"]
+                }
+              },
+              expected_output: { type: "string", description: "Optional reference text for equals/factuality checks" },
+              threshold: { type: "number", description: "Overall pass score, 0-1 (default 0.7)" },
+              strict: { type: "boolean", description: "true: every graded assertion must pass on its own (default false: weighted mean vs threshold)" }
             },
-            required: ["prompt", "original_prompt"]
+            required: ["prompt"]
           }
         },
       ];
@@ -1009,21 +1033,22 @@ class MCPPromptOptimizer {
       if (args.execution_shape) {
         optimizationPayload.execution_shape = args.execution_shape;
       }
+      optimizationPayload.ask_questions = args.skip_questions !== true;
 
       const result = await this.callBackendAPI(ENDPOINTS.OPTIMIZE, optimizationPayload);
+      if (result && result.needs_clarification) {
+        return { content: [{ type: "text", text: formatClarification(result.intent_formation || {}) }] };
+      }
 
       const enableBayesian = args.enable_bayesian !== false && this.bayesianOptimizationEnabled;
       return { content: [{ type: "text", text: this.formatOptimizationResult(result, { detectedContext, enableBayesian, requestedExecutionShape: args.execution_shape }) }] };
       
     } catch (error) {
       if (error.message.includes('Network') || error.message.includes('DNS') || error.message.includes('timeout') || error.message.includes('Connection')) {
+        // ponytail: local rule templates made prompts worse than the original (2026-12-16 eval), so return it as is
         const fallbackContext = args.ai_context || this.generateMockContextDetection(args.prompt).primary_context;
-        const fallbackEnableBayesian = args.enable_bayesian !== false && this.bayesianOptimizationEnabled;
-        const fallbackResult = this.rulesBasedOptimize(args.prompt, fallbackContext, args.goals || ['clarity']);
-        fallbackResult.fallback_mode = true;
-        fallbackResult.error_reason = error.message;
-        const formatted = this.formatOptimizationResult(fallbackResult, { detectedContext: fallbackContext, enableBayesian: fallbackEnableBayesian });
-        return { content: [{ type: "text", text: formatted }] };
+        const unchanged = { optimized_prompt: args.prompt, confidence_score: 0, user_notice: "The optimizer service could not be reached, so your prompt was returned as is. No credit was used. Try again in a minute.", notice_kind: 'failed' };
+        return { content: [{ type: "text", text: this.formatOptimizationResult(unchanged, { detectedContext: fallbackContext }) }] };
       }
       throw new Error(`Optimization failed: ${error.message}`);
     }
@@ -1627,19 +1652,9 @@ class MCPPromptOptimizer {
 
   async handleRunQuickEvaluation(args) {
     if (!args.prompt) throw new Error('prompt is required');
-    if (!args.original_prompt) throw new Error('original_prompt is required');
+    const body = buildQuickEvaluateBody(args);
     try {
-      const result = await this.callBackendAPI(ENDPOINTS.QUICK_EVALUATE, {
-        prompt: args.prompt,
-        original_prompt: args.original_prompt,
-        assertions: [
-          {
-            type: "llm-rubric",
-            value: "The optimized prompt is clearer, more specific, and better achieves the original intent than the input prompt.",
-            weight: 1.0
-          }
-        ]
-      });
+      const result = await this.callBackendAPI(ENDPOINTS.QUICK_EVALUATE, body);
       return { content: [{ type: "text", text: formatQuickEvaluation(result) }] };
     } catch (error) {
       if (error.statusCode === 403) {
@@ -1792,6 +1807,9 @@ class MCPPromptOptimizer {
       output = `# 🔧 Optimized (local rules — backend slow)\n\n`;
       output += `*Backend unavailable this time — applied local rule templates. Try again for LLM optimization.*\n\n`;
       output += `**Optimized Prompt:**\n\`\`\`\n${result.optimized_prompt}\n\`\`\`\n\n`;
+    } else if (result.user_notice) {
+      output = result.notice_kind === 'failed' ? `# ⚠️ Prompt Returned As Is\n\n` : `# Prompt Left As Is\n\n`;
+      output += `> ${result.user_notice}\n\n${result.optimized_prompt}\n\n`;
     } else {
       output = `# 🎯 Optimized Prompt\n\n${result.optimized_prompt}\n\n`;
       if (result.confidence_score < 0.25) {

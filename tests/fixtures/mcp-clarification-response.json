@@ -1,0 +1,42 @@
+{
+ "needs_clarification": true,
+ "optimized_prompt": null,
+ "charged": false,
+ "intent_formation": {
+  "needs_clarification": true,
+  "confidence": 1.0,
+  "detected_context": "unknown",
+  "clarification_questions": [
+   {
+    "question": "What job or company is this cover letter for?",
+    "category": "q1",
+    "priority": 1,
+    "suggested_answers": [],
+    "rationale": null,
+    "source": "llm"
+   },
+   {
+    "question": "What is your current or most recent role, and what experience do you most want to highlight?",
+    "category": "q2",
+    "priority": 2,
+    "suggested_answers": [],
+    "rationale": null,
+    "source": "llm"
+   },
+   {
+    "question": "What tone do you want, and roughly how long should the letter be?",
+    "category": "q3",
+    "priority": 2,
+    "suggested_answers": [],
+    "rationale": null,
+    "source": "llm"
+   }
+  ],
+  "missing_constraints": [],
+  "suggested_prompt_structure": "write me a cover letter (What job or company is this cover letter for: [Q1]; What is your current or most recent role, and what experience do you most want to highlight: [Q2]; What tone do you want, and roughly how long should the letter be: [Q3])",
+  "enhancement_method": "llm",
+  "guidance": "A few details will make this optimization much better. Answer what you can, or skip to optimize the prompt as it is."
+ },
+ "tier": "pro",
+ "_charged_calls": 0
+}
