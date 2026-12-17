@@ -1,6 +1,6 @@
 {
   "name": "mcp-prompt-optimizer",
-  "version": "3.8.12",
+  "version": "3.9.0",
   "description": "MCP server for prompt optimization. Detects prompt context, optimizes through the Prompt Optimizer cloud API, manages templates, and generates agent SOPs and skill packages. Needs an API key (free tier available).",
   "mcpName": "io.github.nivlewd1/mcp-prompt-optimizer",
   "main": "index.js",
@@ -31,8 +31,9 @@
     "test:prod-canary": "node tests/prod-canary.js",
     "pretest": "npm run health-check",
     "test:release": "node tests/release-check.js",
-    "prepublishOnly": "npm run test:quick && npm run test:release",
-    "version": "echo 'Updating version...' && npm run test:quick"
+    "prepublishOnly": "npm run test:contract && npm run test:eval-format && npm run test:ask && npm run test:release",
+    "version": "echo 'Updating version...' && npm run test:ask",
+    "test:ask": "node tests/ask-and-assert-check.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

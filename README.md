@@ -180,6 +180,25 @@ AI optimization with context detection, auto-save, and insights.
   "ai_context": "code_generation"
 }
 ```
+If the prompt is too vague to rewrite well, you get up to 3 questions and a fill-in template instead of a rewrite, and no credit is used. Your AI app asks you the questions, fills in your answers and calls again with `"skip_questions": true`. In scripts and pipelines with no one to ask, always send `"skip_questions": true`.
+
+If the optimizer can't finish (or can't be reached), your prompt comes back unchanged with a notice, and no credit is used.
+
+### `run_quick_evaluation`
+Grade a prompt's text against your own checks, with no dataset needed. Deterministic checks are free; `llm-rubric` and `factuality` use an LLM judge.
+```json
+{
+  "prompt": "The prompt to grade",
+  "assertions": [
+    {"type": "contains", "value": "JSON"},
+    {"type": "length-max", "value": "1200"},
+    {"type": "llm-rubric", "value": "Names the audience and the output format"}
+  ],
+  "threshold": 0.8,
+  "strict": true
+}
+```
+Types: `equals`, `contains`, `not-contains`, `regex`, `is-json`, `length-min`, `length-max`, `constraint-preservation`, `llm-rubric`, `factuality`. With no assertions and an `original_prompt`, it checks whether the prompt improves on the original (the 3.8 behaviour).
 
 ### `detect_ai_context`
 Detect the AI context for a given prompt.

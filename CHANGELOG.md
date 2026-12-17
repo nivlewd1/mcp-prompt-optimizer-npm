@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.0] - 2026-12-17
+
+### Added
+- **Question step in `optimize_prompt`.** A prompt too vague to rewrite well now comes back with up to 3 questions and a fill-in
+  template instead of a rewrite, and no credit is used. Answer them and call again with `skip_questions: true`. Pipelines with no
+  user to ask should always send `skip_questions: true`. Needs the hosted API from 2026-12-17 or later (older servers ignore the flag
+  and optimize as before).
+- **Assertions in `run_quick_evaluation`**: `assertions` (equals, contains, not-contains, regex, is-json, length-min, length-max,
+  constraint-preservation, llm-rubric, factuality), `expected_output`, `threshold` and `strict`. `original_prompt` is now optional.
+
+### Changed
+- When the optimizer cannot finish a run, or the service cannot be reached, the tool returns your prompt unchanged with a notice
+  instead of applying local rule templates. In the 2026-12-16 evaluation those templates made answers worse than the raw prompt.
+- The optimizer's own notices ("returned as is", "left as is") are now shown instead of being labelled as an optimized prompt.
+
+### Fixed
+- `prepublishOnly` ran `tests/quick-test.js`, which no longer exists, so `npm publish` failed. It now runs the contract,
+  evaluation-format, question/assertion and release checks.
+
 ## [3.8.12] - 2026-11-29
 
 ### Security
