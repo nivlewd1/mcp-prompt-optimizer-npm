@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Tool descriptions now say what each tool does, when to use it or a sibling tool instead, and what it returns or costs.
+
+### Fixed
+- `explore_sop_approaches` advertised an HTML grid and a variants array it never returned, and its result told agents to pass
+  `sop_content` to `generate_skill_package`, which does not accept it. Both now describe what really happens.
+- README: plan limits and output of `generate_harness_bundle` and `explore_sop_approaches`.
+
 ## [3.9.0] - 2026-12-17
 
 ### Added
