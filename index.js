@@ -149,7 +149,7 @@ class MCPPromptOptimizer {
       const baseTools = [
         {
           name: "optimize_prompt",
-          description: "🎯 Professional AI-powered prompt optimization with intelligent context detection, template auto-save, and comprehensive optimization insights",
+          description: "Rewrite a prompt so another AI model follows it better. Use when the user asks to improve, optimize or tighten a prompt. Do not use it to answer the prompt or to edit ordinary prose. Returns the rewritten prompt, or up to 3 questions when the prompt is too vague. Uses one optimization from the user's quota; questions are free.",
           inputSchema: {
             type: "object",
             properties: {
@@ -237,12 +237,12 @@ class MCPPromptOptimizer {
         },
         {
           name: "get_quota_status",
-          description: "📊 Check subscription status, quota usage, and account information with detailed insights",
+          description: "Show the user's plan and how many prompt optimizations are left. Use when they ask about usage or limits, or after a quota error. For Context Engineer credits (SOPs, skills, harness bundles), use get_ce_quota_status instead.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false }
         },
         {
           name: "create_template",
-          description: "➕ Create a new optimization template.",
+          description: "Save a prompt to the user's template library. Use when the user asks to save or keep a prompt. To change one already saved, use update_template. Returns the new template's ID.",
           inputSchema: {
             type: "object",
             properties: {
@@ -263,7 +263,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "get_template",
-          description: "🔍 Retrieve a specific template by its ID.",
+          description: "Get one saved template in full by ID, including the original and optimized prompt. Use after search_templates or list_recent_templates, which show only previews. If you have a slug instead of an ID, use get_prompt_by_slug.",
           inputSchema: {
             type: "object",
             properties: {
@@ -274,7 +274,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "update_template",
-          description: "✏️ Update an existing optimization template.",
+          description: "Change fields of a saved template by ID; fields you leave out stay as they are. Use when the user asks to edit a saved template. To go back to an earlier version, use rollback_template.",
           inputSchema: {
             type: "object",
             properties: {
@@ -296,7 +296,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "delete_template",
-          description: "🗑️ Delete a saved optimization template by ID.",
+          description: "Permanently delete a saved template by ID. Use only when the user explicitly asks to delete it, and confirm which one first. To undo an edit, use rollback_template instead.",
           inputSchema: {
             type: "object",
             properties: {
@@ -307,7 +307,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "search_templates",
-          description: "🔍 Search your saved template library with AI-aware filtering, context-based search, and sophisticated template matching",
+          description: "Search the user's saved templates by keyword or filter. Use when they describe a template but you have no ID. For the newest ones with no search term, use list_recent_templates. Returns IDs and short previews; use get_template for the full text.",
           inputSchema: {
             type: "object",
             properties: {
@@ -361,7 +361,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "list_recent_templates",
-          description: "📋 List your most recently saved optimization templates, sorted by creation date.",
+          description: "List the user's newest saved templates, latest first. Use when they ask what they saved recently. To find one by topic, use search_templates. Returns IDs and short previews.",
           inputSchema: {
             type: "object",
             properties: {
@@ -375,7 +375,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "detect_ai_context",
-          description: "🧠 Detects the AI context for a given prompt using advanced backend analysis.",
+          description: "Classify what kind of task a prompt is for, such as code generation or image generation. Use only when the user asks for the category; optimize_prompt detects it by itself, so do not call this first. Returns the main context and a confidence score.",
           inputSchema: {
             type: "object",
             properties: {
@@ -389,7 +389,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "generate_agent_sop",
-          description: "Generate a structured SOP document for an AI agent from a goal description.",
+          description: "Write a step-by-step operating procedure (SOP) for an AI agent from a goal. Use when the user wants only the procedure. For a full skill with SKILL.md and examples, use generate_skill_package. Returns the SOP text. Uses Context Engineer credits.",
           inputSchema: {
             type: "object",
             properties: {
@@ -412,7 +412,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "generate_skill_package",
-          description: "Generate a complete skill package (SOP + SKILL.md + examples + helper.py) for an AI agent. Takes 30-120 seconds (async).",
+          description: "Build a complete agent skill from a goal: SOP, SKILL.md, examples and helper.py. Use when the user wants an installable skill. For only the procedure, use generate_agent_sop, which costs less. Takes 30-120 seconds. Returns the files as text, and a session_id for generate_harness_bundle when available. Uses Context Engineer credits.",
           inputSchema: {
             type: "object",
             properties: {
@@ -425,7 +425,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "transform_for_framework",
-          description: "Transform a SOP into native code for LangChain, AutoGen, or Claude Code.",
+          description: "Convert an existing SOP into a LangChain tool, an AutoGen agent or a Claude skill. Use when the user already has an SOP and names one of these. Without an SOP, run generate_agent_sop first. Returns the converted text. Uses Context Engineer credits.",
           inputSchema: {
             type: "object",
             properties: {
@@ -438,12 +438,12 @@ class MCPPromptOptimizer {
         },
         {
           name: "get_ce_quota_status",
-          description: "Check your Context Engineer credit balance and available workflow types.",
+          description: "Show the user's Context Engineer credits and what each workflow costs. Use before a paid SOP, skill or harness build, or when they ask about these credits. For prompt optimizations left, use get_quota_status instead.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false }
         },
         {
           name: "score_sop",
-          description: "Free, deterministic completeness check for an SOP or agent prompt (no LLM, no credits). Returns a 0-100 score and the missing sections.",
+          description: "Check an SOP or agent prompt for missing sections. Use to review one the user already has; it does not rewrite the text. For ordinary prompts, use run_quick_evaluation. Returns a 0-100 completeness score and the missing sections. Free, no LLM.",
           inputSchema: {
             type: "object",
             properties: {
@@ -455,11 +455,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "generate_harness_bundle",
-          description: (
-            "Generate a deployment-ready Agentic Harness ZIP bundle for a specific platform. "
-            + "Saves the ZIP to disk and returns its path. The file is written under OPTIMIZER_OUTPUT_DIR (default: a mcp-prompt-optimizer folder in the system temp directory) with a timestamped name; it never overwrites. "
-            + "Pro required for every deploy target except claude_code and ollama."
-          ),
+          description: "Package an SOP as a ZIP of setup files for a coding agent or platform such as Claude Code, Cursor or Copilot. Use when the user wants files to install; needs sop_content or a session_id. For a skill only, use generate_skill_package. Saves the ZIP under OPTIMIZER_OUTPUT_DIR (default: a temp folder), never overwrites, and returns its path. Targets other than claude_code and ollama need Pro. Uses Context Engineer credits.",
           inputSchema: {
             type: "object",
             properties: {
@@ -526,12 +522,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "explore_sop_approaches",
-          description: (
-            "Generate 3 parallel SOP variants (process-oriented, decision-tree, role-based) for comparison before committing. " +
-            "Returns exploration_html (self-contained comparison grid), variants array, and a recommended variant. " +
-            "Enterprise tier required. " +
-            "Optionally provide blend_description to skip comparison and receive a single blended SOP instead."
-          ),
+          description: "Draft 3 different SOPs for one goal (process, decision tree, role-based) and recommend one. Use when the user wants to compare approaches; for a single SOP, use generate_agent_sop instead. Returns a preview of each, or one full blended SOP if you pass blend_description. Enterprise only. Uses Context Engineer credits.",
           inputSchema: {
             type: "object",
             properties: {
@@ -557,7 +548,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "get_prompt_by_slug",
-          description: "Fetch your latest published prompt template by slug for runtime use — decouple prompts from deploys.",
+          description: "Get a published prompt by its slug, with any {{variables}} left unfilled. Use to load a published prompt at run time. To fill in the variables, use compile_prompt; for an unpublished template, use get_template with its ID.",
           inputSchema: {
             type: "object",
             properties: {
@@ -568,7 +559,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "compile_prompt",
-          description: "Compile a prompt template with variable interpolation for runtime delivery — returns the fully interpolated prompt string ready for use.",
+          description: "Fill in the {{variables}} of a published prompt and return the finished text. Use when you have a slug and the values. Fails if a variable is missing. To see the prompt unfilled, use get_prompt_by_slug.",
           inputSchema: {
             type: "object",
             properties: {
@@ -584,7 +575,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "list_template_versions",
-          description: "List all version snapshots of a saved template — every update creates a snapshot you can inspect or restore.",
+          description: "List the saved versions of a template. Use before rollback_template, or when the user asks what changed. Returns version numbers, dates and change notes, not the prompt text. Needs Pro.",
           inputSchema: {
             type: "object",
             properties: {
@@ -595,7 +586,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "rollback_template",
-          description: "Restore a template to a previous version snapshot — undo unwanted changes instantly.",
+          description: "Restore a template to an earlier version. Use when the user wants to undo an edit; get version_number from list_template_versions first. Saves the restored text as a new version, so history is kept. Needs Pro.",
           inputSchema: {
             type: "object",
             properties: {
@@ -607,7 +598,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "publish_template",
-          description: "Publish a template — makes it available for runtime delivery via get_prompt_by_slug.",
+          description: "Publish a saved template so apps can load it by slug with get_prompt_by_slug or compile_prompt. Use only when the user asks to publish; saving does not need it.",
           inputSchema: {
             type: "object",
             properties: {
@@ -618,7 +609,7 @@ class MCPPromptOptimizer {
         },
         {
           name: "run_quick_evaluation",
-          description: "Run a stateless one-shot evaluation of an optimized prompt using LLM judges — get actionable quality scoring without creating a dataset.",
+          description: "Grade a prompt's text against checks such as contains, regex or an LLM rubric. Use when the user asks whether a prompt is good or better than its original. It does not run the prompt or grade a model's reply, and it does not rewrite; for that, use optimize_prompt. Returns pass or fail with scores. Nothing is saved.",
           inputSchema: {
             type: "object",
             properties: {
@@ -676,7 +667,7 @@ class MCPPromptOptimizer {
       if (this.aguiFeatures) {
         baseTools.push({
           name: "get_real_time_status",
-          description: "⚡ Get real-time optimization status, AG-UI capabilities, and streaming optimization availability",
+          description: "Check whether the service's live-streaming features are available. Use only when the user asks about streaming or service status; other tools do not need it. For usage limits, use get_quota_status.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false }
         });
       }
@@ -1550,7 +1541,7 @@ class MCPPromptOptimizer {
       return {
         content: [{
           type: "text",
-          text: `# SOP Exploration Results\n\n**Goal:** ${args.goal}\n**Recommended:** Variant ${result.recommended}\n\n---\n\n${variantSummaries}\n\n---\n\n*To select a variant, call generate_skill_package with the full content of your chosen variant as sop_content. To blend variants, re-call explore_sop_approaches with blend_description.*`
+          text: `# SOP Exploration Results\n\n**Goal:** ${args.goal}\n**Recommended:** Variant ${result.recommended}\n\n---\n\n${variantSummaries}\n\n---\n\n*Previews only. For one full SOP, call explore_sop_approaches again with blend_description, saying which variant or parts to keep. That call uses credits again.*`
         }]
       };
     } catch (error) {

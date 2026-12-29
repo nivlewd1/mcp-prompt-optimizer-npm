@@ -297,7 +297,7 @@ Generate a complete skill package (SOP + SKILL.md + reference + examples + helpe
 `format` currently accepts only `knowledge_doc` (the default); it is optional.
 
 ### `generate_harness_bundle`
-Generate a deployment-ready Agentic Harness ZIP bundle for a specific platform. Returns a confirmation when the bundle is queued for download.
+Package an SOP as a ZIP of setup files for a coding agent or platform. Saves the ZIP to disk (under `OPTIMIZER_OUTPUT_DIR`, default a temp folder) and returns its path.
 ```json
 {
   "goal": "The workflow goal the harness is built for",
@@ -306,10 +306,10 @@ Generate a deployment-ready Agentic Harness ZIP bundle for a specific platform. 
   "session_id": "Optional: session ID from a prior generate_skill_package call"
 }
 ```
-`deploy_target` accepts a single string (Pro+) or an array of strings (Enterprise — multi-platform simultaneously). Supported targets include `claude_code`, `langchain`, `autogen`, `crewai`, `amazon_q`, `aider`, `continue_dev`, and more. `amazon_q`, `aider`, `continue_dev`, `crewai` require Enterprise.
+`deploy_target` accepts a single string or an array. `claude_code` (default) and `ollama` work on every plan; any other target, or more than one, needs Pro.
 
 ### `explore_sop_approaches`
-Generate 3 parallel SOP variants (process-oriented, decision-tree, role-based) for comparison before committing to one. Returns an HTML comparison grid, a `variants` array, and a recommended variant. Enterprise required.
+Draft 3 SOP variants (process-oriented, decision-tree, role-based) and recommend one. Returns a preview of each (first 600 characters), or one full blended SOP if you pass `blend_description`. Enterprise required.
 ```json
 {
   "goal": "The workflow goal to generate SOP variants for",
